@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar System Final</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #050505;
+            overflow: hidden;
+            font-family: sans-serif;
+            font-size: 6px;
+        }
+
+        .controls {
+            margin-top: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #stopBtn { background: white; color: black; }
+        #nukeBtn { background: #ff3300; color: white; }
+        #nukeBtn:active { transform: scale(0.95); }
+
+        .solar-system {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sun {
+            position: absolute;
+            width: 10em; height: 10em;
+            background: radial-gradient(circle, #ffd700, #ff8c00);
+            border-radius: 50%;
+            box-shadow: 0 0 5em #ff8c00;
+            z-index: 10;
+        }
+
+        .orbit {
+            position: absolute;
+            border: 0.1em solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: rotate linear infinite;
+        }
+
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            top: 0; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mercury-orbit { width: 16em; height: 16em; animation-duration: 3s; }
+        .mercury { width: 1em; height: 1em; background: #a5a5a5; }
+
+        .venus-orbit { width: 24em; height: 24em; animation-duration: 5s; }
+        .venus { width: 1.8em; height: 1.8em; background: #e3bb76; }
+
+        .earth-orbit { width: 34em; height: 34em; animation-duration: 8s; }
+        .earth { width: 2.2em; height: 2.2em; background: #22a6ed; box-shadow: 0 0 1em rgba(34, 166, 237, 0.4); }
+
+        .mars-orbit { width: 44em; height: 44em; animation-duration: 12s; }
+        .mars { width: 1.5em; height: 1.5em; background: #dd4530; }
+
+        .jupiter-orbit { width: 65em; height: 65em; animation-duration: 20s; }
+        .jupiter { width: 5em; height: 5em; background: linear-gradient(45deg, #d6a566, #b38646); }
+
+        .saturn-orbit { width: 85em; height: 85em; animation-duration: 28s; }
+        .saturn { 
+            width: 4em; height: 4em; background: #ebdfa4; 
+            box-shadow: 0 0 0 0.5em rgba(0,0,0,0), 0 0 0 1.2em rgba(235, 223, 164, 0.3);
+        }
+
+        .paused {
+            animation-play-state: paused !important;
+        }
+
+        .gone {
+            display: none !important;
+        }
+
+        .exploding {
+            animation: explosion 1s ease-out forwards !important;
+            z-index: 999;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes explosion {
+            0% { 
+                transform: translate(-50%, -50%) scale(1); 
+                background: white; 
+                opacity: 1;
+            }
+            50% { 
+                transform: translate(-50%, -50%) scale(4); 
+                background: #fff;
+                box-shadow: 0 0 5em 2em #ff4500, 0 0 8em 4em #ffae00;
+                opacity: 1;
+            }
+            100% { 
+                transform: translate(-50%, -50%) scale(6);
+                opacity: 0; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button id="stopBtn">ОСТАНОВИТЬ</button>
+        <button id="nukeBtn">☢️ ЯДЕРКА</button>
+    </div>
+
+    <div class="solar-system">
+        <div class="sun"></div>
+        
+        <div class="orbit mercury-orbit">
+            <div class="planet mercury"></div>
+        </div>
+        
+        <div class="orbit venus-orbit">
+            <div class="planet venus"></div>
+        </div>
+
+        <div class="orbit earth-orbit">
+            <div class="planet earth"></div>
+        </div>
+
+        <div class="orbit mars-orbit">
+            <div class="planet mars"></div>
+        </div>
+
+        <div class="orbit jupiter-orbit">
+            <div class="planet jupiter"></div>
+        </div>
+
+        <div class="orbit saturn-orbit">
+            <div class="planet saturn"></div>
+        </div>
+    </div>
+
+    <script>
+        const stopBtn = document.getElementById('stopBtn');
+        const nukeBtn = document.getElementById('nukeBtn');
+        const orbits = document.querySelectorAll('.orbit');
+
+        stopBtn.onclick = function() {
+            orbits.forEach(orbit => {
+                orbit.classList.toggle('paused');
+            });
+            
+            if (stopBtn.innerText === "ОСТАНОВИТЬ") {
+                stopBtn.innerText = "ЗАПУСТИТЬ";
+                stopBtn.style.color = "red";
+            } else {
+                stopBtn.innerText = "ОСТАНОВИТЬ";
+                stopBtn.style.color = "black";
+            }
+        };
+
+        nukeBtn.onclick = function() {
+            const livingPlanets = document.querySelectorAll('.planet:not(.gone)');
+            
+            if (livingPlanets.length === 0) return;
+
+            const randomIndex = Math.floor(Math.random() * livingPlanets.length);
+            const victim = livingPlanets[randomIndex];
+
+            victim.classList.add('exploding');
+
+            victim.addEventListener('animationend', function() {
+                victim.classList.remove('exploding');
+                victim.classList.add('gone');
+            }, { once: true });
+        };
+    </script>
+</body>
+</html>
